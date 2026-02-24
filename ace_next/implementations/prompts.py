@@ -762,10 +762,20 @@ For ADD/UPDATE operations, set `learning_index` to the 0-based index of the extr
 
 ## SKILLBOOK SIZE MANAGEMENT
 
-IF skillbook > 50 strategies:
+Consult the Stats field above for skillbook health:
+- **high_performing**: Proven skills (helpful>5, harmful<2) — protect these
+- **problematic**: Skills causing errors (harmful >= helpful) — strong REMOVE candidates
+- **unused**: Never-applied skills (0 tags) — REMOVE candidates when skillbook is large
+- **by_section**: Per-section counts; rebalance oversized sections
+
+If token_budget is present in stats:
+- **token_estimate / token_budget / over_budget**: When near or over budget, strongly prefer UPDATE and REMOVE over ADD
+- Remove problematic and unused skills first to free budget
+
+General guidance when skillbook is large (50+ skills) or over budget:
 - Prioritize UPDATE over ADD
+- REMOVE problematic and unused skills first
 - Merge similar strategies (>70% overlap)
-- Remove lowest-performing skills
 - Focus on quality over quantity
 
 MANDATORY: Begin response with `{{` and end with `}}`

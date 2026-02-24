@@ -496,14 +496,36 @@ class Skillbook:
         return "\n".join(parts)
 
     def stats(self) -> Dict[str, object]:
+        active = self.skills()
+        by_section: Dict[str, Dict[str, int]] = {}
+        for skill in active:
+            entry = by_section.setdefault(
+                skill.section, {"count": 0, "helpful": 0, "harmful": 0}
+            )
+            entry["count"] += 1
+            entry["helpful"] += skill.helpful
+            entry["harmful"] += skill.harmful
+
         return {
-            "sections": len(self._sections),
-            "skills": len(self._skills),
+            "sections": len(by_section),
+            "skills": len(active),
             "tags": {
-                "helpful": sum(s.helpful for s in self._skills.values()),
-                "harmful": sum(s.harmful for s in self._skills.values()),
-                "neutral": sum(s.neutral for s in self._skills.values()),
+                "helpful": sum(s.helpful for s in active),
+                "harmful": sum(s.harmful for s in active),
+                "neutral": sum(s.neutral for s in active),
             },
+            "high_performing": sum(
+                1 for s in active if s.helpful > 5 and s.harmful < 2
+            ),
+            "problematic": sum(
+                1 for s in active if s.harmful >= s.helpful and s.harmful > 0
+            ),
+            "unused": sum(
+                1
+                for s in active
+                if s.helpful + s.harmful + s.neutral == 0
+            ),
+            "by_section": by_section,
         }
 
     # ------------------------------------------------------------------ #
